@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LVC Campo</title>
+<meta name="theme-color" content="#1f5fbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LVC Campo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="campo.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marca">LVC Campo</div>
+  <div class="gps" id="gps" title="Sinal do GPS do celular">GPS …</div>
+</header>
+
+<div class="aviso-pend oculto" id="aviso-pend"></div>
+<div class="aviso-pend aviso-instalar oculto" id="aviso-instalar">
+  Para usar sem internet: no Safari toque em <b>Compartilhar</b> (□↑) e <b>Adicionar à Tela de Início</b>.
+</div>
+
+<!-- ======================= INÍCIO ======================= -->
+<main id="tela-inicio" class="tela">
+  <section class="cartao">
+    <h2>Nova sessão de campo</h2>
+    <label>Rodovia<input id="s-rodovia" placeholder="MT-244" autocapitalize="characters" autocomplete="off"></label>
+    <div class="dupla">
+      <label>Saindo de<input id="s-de" placeholder="Campo Verde" autocomplete="off"></label>
+      <label>Indo para<input id="s-para" placeholder="Nova Brasilândia" autocomplete="off"></label>
+    </div>
+    <label>Operador<input id="s-operador" placeholder="Seu nome" autocomplete="off"></label>
+    <label class="marcar"><input type="checkbox" id="s-zerar">
+      <span>Vou anotar <b>todos</b> os afundamentos do trecho
+        <small>onde não anotar, a Central põe flecha 0 mm nas estações da faixa do carro</small></span></label>
+    <button class="primario grande" id="btn-iniciar">Iniciar sessão</button>
+    <p class="ajuda">Inicie com a câmera do levantamento gravando. A hora e o GPS do celular ligam cada anotação ao
+      ponto certo do vídeo; o km sai do vídeo na Central.</p>
+  </section>
+
+  <section class="cartao">
+    <h2>Guardadas neste celular</h2>
+    <div id="resumo" class="resumo">Nenhuma anotação.</div>
+    <button class="primario grande" id="btn-enviar">Enviar para a Central</button>
+    <button class="grande oculto" id="btn-direto">Enviar direto para a Central (rede do escritório)</button>
+    <div class="linha-botoes">
+      <button id="btn-reenviar">Gerar arquivo com todas</button>
+      <button class="perigo" id="btn-limpar">Apagar as já enviadas</button>
+    </div>
+    <p class="ajuda">"Enviar" gera o arquivo <code>campo_….json</code>: salve no Google Drive (aparece no G: do PC) ou mande
+      por e-mail/WhatsApp, e importe na Central em Relatórios → Anotações de campo.</p>
+  </section>
+  <p class="versao" id="versao"></p>
+</main>
+
+<!-- ======================= SESSÃO ATIVA ======================= -->
+<main id="tela-sessao" class="tela oculto">
+  <section class="cartao sessao-cab">
+    <div>
+      <div class="sessao-tit" id="ss-tit">—</div>
+      <div class="sessao-sub" id="ss-sub"></div>
+    </div>
+    <div class="contador" id="ss-n">0</div>
+  </section>
+  <button class="anotar" id="btn-anotar">＋ Anotar afundamento aqui</button>
+  <section class="cartao sem-pad">
+    <div class="lista" id="lista"></div>
+  </section>
+  <button class="grande" id="btn-encerrar">Encerrar sessão</button>
+</main>
+
+<!-- ======================= ANOTAÇÃO ======================= -->
+<main id="tela-anotar" class="tela oculto">
+  <section class="cartao">
+    <div class="pos" id="a-pos">Posição: aguardando GPS…</div>
+    <button class="pequeno" id="btn-gps">Pegar a posição de novo</button>
+  </section>
+
+  <section class="cartao">
+    <h3>Tipo</h3>
+    <div class="grade-tipos" id="a-tipos">
+      <button data-tipo="ATP" aria-label="Trilha de roda plástico (ATP)"><b>Trilha de roda</b><span>plástico · com borda levantada</span><i>ATP</i></button>
+      <button data-tipo="ATC" aria-label="Trilha de roda consolidação (ATC)"><b>Trilha de roda</b><span>consolidação · sem borda</span><i>ATC</i></button>
+      <button data-tipo="ALP" aria-label="Local plástico (ALP)"><b>Local</b><span>plástico · com borda levantada</span><i>ALP</i></button>
+      <button data-tipo="ALC" aria-label="Local consolidação (ALC)"><b>Local</b><span>consolidação · sem borda</span><i>ALC</i></button>
+    </div>
+  </section>
+
+  <section class="cartao oculto" id="a-trilha">
+    <h3>Trilha medida</h3>
+    <div class="segmentado" id="a-trilhas">
+      <button data-v="TRE">Externa (TRE)</button>
+      <button data-v="TRI">Interna (TRI)</button>
+      <button data-v="ambas">As duas</button>
+    </div>
+    <div class="dupla">
+      <label id="l-tre">Flecha TRE (mm)<input id="a-tre" inputmode="decimal" placeholder="ex.: 18"></label>
+      <label id="l-tri">Flecha TRI (mm)<input id="a-tri" inputmode="decimal" placeholder="ex.: 12"></label>
+    </div>
+  </section>
+
+  <section class="cartao oculto" id="a-local">
+    <h3>Medida</h3>
+    <div class="dupla">
+      <label>Profundidade (mm)<input id="a-prof" inputmode="decimal" placeholder="ex.: 30"></label>
+      <label>Largura (m)<input id="a-larg" inputmode="decimal" placeholder="ex.: 1,5"></label>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <label>Comprimento ao longo da pista (m)<input id="a-comp" inputmode="decimal" placeholder="sem valor = 5 m"></label>
+    <h3>Faixa</h3>
+    <div class="segmentado" id="a-faixa">
+      <button data-v="sentido" class="ativo">Faixa do carro</button>
+      <button data-v="oposta">Faixa oposta</button>
+    </div>
+    <div class="sev" id="a-sev"></div>
+  </section>
+
+  <section class="cartao">
+    <div class="foto-linha">
+      <label class="botao-foto" for="a-foto">📷 Tirar foto</label>
+      <input type="file" id="a-foto" accept="image/*" capture="environment" class="oculto">
+      <img id="a-foto-prev" class="foto-prev oculto" alt="Foto da anotação">
+    </div>
+    <label>Observação<input id="a-obs" placeholder="opcional" autocomplete="off"></label>
+  </section>
+
+  <div class="acoes-fixas">
+    <button class="grande" id="btn-cancelar">Cancelar</button>
+    <button class="primario grande" id="btn-salvar">Salvar anotação</button>
+  </div>
+</main>
+
+<div class="toast oculto" id="toast"></div>
+<script src="campo.js"></script>
+</body>
+</html>
